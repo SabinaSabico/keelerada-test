@@ -4,19 +4,32 @@ import { InteractiveExercises } from '@/components/InteractiveExercises'
 import { SelectableText } from '@/components/SelectableText'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { PUPIL_SAMPLE } from '@/data/pupilSample'
+import {
+  DEFAULT_PUPIL_SAMPLE_ID,
+  PUPIL_SAMPLES,
+  type PupilSample,
+} from '@/data/pupilSample'
 import { GeminiError } from '@/lib/gemini'
 import { runPupilHarjuta } from '@/lib/pipeline'
 import {
   tokenizeReadingText,
   uniqueWordsFromSelection,
 } from '@/lib/tokenizeText'
+import { cn } from '@/lib/utils'
 import type { Exercise } from '@/lib/types'
 
 export function PupilPage() {
+  const [sampleId, setSampleId] = useState<PupilSample['id']>(
+    DEFAULT_PUPIL_SAMPLE_ID,
+  )
+  const sample = useMemo(
+    () => PUPIL_SAMPLES.find((s) => s.id === sampleId) ?? PUPIL_SAMPLES[0],
+    [sampleId],
+  )
+
   const { paragraphs, tokens, displayText } = useMemo(
-    () => tokenizeReadingText(PUPIL_SAMPLE.sourceText),
-    [],
+    () => tokenizeReadingText(sample.sourceText),
+    [sample],
   )
 
   const [selected, setSelected] = useState<Set<number>>(() => new Set())
@@ -28,6 +41,16 @@ export function PupilPage() {
 
   const selectedCount = selected.size
   const showingExercises = Boolean(exercises?.length)
+
+  function selectSample(id: PupilSample['id']) {
+    if (id === sampleId) return
+    setSampleId(id)
+    setSelected(new Set())
+    setExercises(null)
+    setError(null)
+    setWarning(null)
+    setStatus(null)
+  }
 
   function toggleToken(index: number) {
     if (busy || showingExercises) return
@@ -63,9 +86,9 @@ export function PupilPage() {
     try {
       const result = await runPupilHarjuta(
         {
-          classLevel: PUPIL_SAMPLE.classLevel,
-          subject: PUPIL_SAMPLE.subject,
-          topic: PUPIL_SAMPLE.topic,
+          classLevel: sample.classLevel?.trim() || '',
+          subject: sample.subject,
+          topic: sample.topic,
           sourceText: displayText,
           selectedWords: words,
         },
@@ -88,14 +111,41 @@ export function PupilPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold tracking-tight">Õpilasele</h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-2xl font-bold tracking-tight">Õpilasele</h2>
+          <div
+            className="inline-flex rounded-lg border border-border bg-secondary/70 p-1"
+            role="group"
+            aria-label="Näidistekst"
+          >
+            {PUPIL_SAMPLES.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                disabled={busy}
+                aria-pressed={sampleId === s.id}
+                onClick={() => selectSample(s.id)}
+                className={cn(
+                  'rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
+                  sampleId === s.id
+                    ? 'bg-card text-foreground shadow-sm'
+                    : 'text-muted-foreground hover:text-foreground',
+                )}
+              >
+                {s.label}
+              </button>
+            ))}
+          </div>
+        </div>
         <p className="mt-1 text-sm text-muted-foreground">
           Klõpsa tekstis sõnu, mida soovid harjutada, ja vajuta Harjuta.
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
-          <Badge variant="secondary">{PUPIL_SAMPLE.classLevel}. klass</Badge>
-          <Badge variant="secondary">{PUPIL_SAMPLE.subject}</Badge>
-          <Badge variant="secondary">{PUPIL_SAMPLE.topic}</Badge>
+          {sample.classLevel && (
+            <Badge variant="secondary">{sample.classLevel}. klass</Badge>
+          )}
+          <Badge variant="secondary">{sample.subject}</Badge>
+          <Badge variant="secondary">{sample.topic}</Badge>
         </div>
       </div>
 

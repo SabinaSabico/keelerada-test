@@ -35,7 +35,7 @@ export function SelectableText({
                 disabled={disabled}
                 onClick={() => onToggle(token.index)}
                 className={cn(
-                  'rounded-sm px-0.5 transition-colors',
+                  'inline rounded-sm px-0.5 align-baseline transition-colors',
                   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange/50',
                   selected
                     ? 'bg-brand-orange/25 text-foreground'

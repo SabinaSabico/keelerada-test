@@ -14,6 +14,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { TEACHER_SAMPLE } from '@/data/teacherSample'
 import { GeminiError } from '@/lib/gemini'
 import { isAllowedFile, parseUploadedFile } from '@/lib/parseFile'
 import {
@@ -72,6 +73,20 @@ export function NewMaterialPage() {
     setError(null)
     setWarning(null)
     setStatus(null)
+  }
+
+  function fillTeacherSample() {
+    clearMessages()
+    setStep(1)
+    setSavedId(null)
+    setFileName(TEACHER_SAMPLE.fileName)
+    setSourceText(TEACHER_SAMPLE.sourceText)
+    setClassLevel(TEACHER_SAMPLE.classLevel)
+    setSubject(TEACHER_SAMPLE.subject)
+    setTopic(TEACHER_SAMPLE.topic)
+    setCurriculum(emptyCurriculum())
+    setWords([])
+    setExercises([])
   }
 
   async function handleFile(file: File | null) {
@@ -276,7 +291,18 @@ export function NewMaterialPage() {
             </label>
 
             <div className="space-y-2">
-              <Label htmlFor="pasteText">Tekst</Label>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <Label htmlFor="pasteText">Tekst</Label>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={fillTeacherSample}
+                  disabled={busy}
+                >
+                  Eeltäida näidis
+                </Button>
+              </div>
               <Textarea
                 id="pasteText"
                 className="min-h-[200px]"

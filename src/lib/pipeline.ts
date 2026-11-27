@@ -309,9 +309,11 @@ export async function runPupilHarjuta(
     throw new Error('Vali vähemalt üks sõna.')
   }
 
+  const classLevel = input.classLevel.trim() || 'määramata'
+
   onStatus?.('Kontrollin õppekava…')
   const curriculumResult = await runCurriculumStep({
-    classLevel: input.classLevel,
+    classLevel,
     subject: input.subject,
     topic: input.topic,
   })
@@ -325,7 +327,7 @@ export async function runPupilHarjuta(
 
   onStatus?.('Täidan puuduvad definitsioonid…')
   const withDefs = await fillMissingDefinitions({
-    classLevel: input.classLevel,
+    classLevel,
     subject: input.subject,
     topic: input.topic,
     sourceText: input.sourceText,
@@ -335,7 +337,7 @@ export async function runPupilHarjuta(
 
   onStatus?.('Loon ülesandeid…')
   const exerciseResult = await runExercisesStep({
-    classLevel: input.classLevel,
+    classLevel,
     subject: input.subject,
     topic: input.topic,
     sourceText: input.sourceText,
